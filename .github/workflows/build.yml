@@ -1,0 +1,28 @@
+name: Gerar mod
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Baixar o MDK do Forge e colocar o mod
+        run: |
+          curl -fL -o mdk.zip https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.0/forge-1.20.1-47.4.0-mdk.zip
+          unzip -q mdk.zip -d mdk
+          rm -rf mdk/src
+          unzip -q mod_assombracoes.zip 'src/*' -d mdk
+      - name: Compilar
+        run: |
+          cd mdk
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+          mkdir ../pronto
+          cp build/libs/*.jar ../pronto/assombracoes-1.0.0.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mod-assombracoes
+          path: pronto/*.jar
